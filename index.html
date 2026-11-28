@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NDIL Store</title>
+<style>
+:root {
+  --bg:#0b0912; --panel:#151120; --purple:#9b63ff;
+  --muted:#aaa2bb; --white:#f7f3ff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--white);
+  font-family:Inter,Arial,sans-serif;
+}
+header{
+  height:70px;padding:0 5%;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid #282137;
+  position:sticky;top:0;background:#0b0912ed;z-index:5;
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--purple)}
+.search{
+  width:35%;padding:12px 16px;border-radius:13px;
+  background:#191425;border:1px solid #302642;color:white;
+}
+.profile{color:#c5b2ff;font-size:14px}
+.layout{display:flex;min-height:calc(100vh - 70px)}
+aside{
+  width:210px;padding:25px 15px;border-right:1px solid #282137;
+  flex-shrink:0;
+}
+.nav{
+  display:block;width:100%;padding:13px;margin:5px 0;
+  background:transparent;border:0;color:#aaa2bb;
+  text-align:left;border-radius:11px;cursor:pointer;font-size:14px;
+}
+.nav:hover,.nav.active{background:#261b3b;color:white}
+main{padding:32px 4%;width:100%;max-width:1400px;margin:auto}
+.hero{
+  padding:35px;border-radius:22px;
+  background:linear-gradient(120deg,#321d57,#171126 65%,#24153c);
+  border:1px solid #49316a;margin-bottom:32px;
+}
+.hero h1{font-size:32px;margin:0 0 10px}
+.hero p{color:#d2c6e7;line-height:1.6}
+.tag{color:#c39aff;font-size:12px;letter-spacing:2px}
+h2{font-size:21px;margin:30px 0 16px}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:16px;
+}
+.card{
+  background:var(--panel);border:1px solid #292239;
+  border-radius:17px;padding:18px;transition:.2s;
+}
+.card:hover{transform:translateY(-4px);border-color:#8052c7}
+.appicon{
+  width:52px;height:52px;border-radius:15px;
+  display:grid;place-items:center;font-size:27px;
+  background:#2c2041;margin-bottom:14px;
+}
+.card h3{margin:0 0 7px;font-size:17px}
+.card p{font-size:13px;color:var(--muted);line-height:1.5;min-height:40px}
+.category{font-size:11px;color:#bd9aff}
+.actions{display:flex;align-items:center;gap:8px;margin-top:14px}
+.btn{
+  border:0;background:var(--purple);color:white;
+  padding:10px 14px;border-radius:10px;cursor:pointer;
+  text-decoration:none;font-size:12px;font-weight:bold;
+}
+.btn:hover{background:#b18aff}
+.fav{
+  border:1px solid #44365c;background:#211a30;color:#e6d8ff;
+  border-radius:10px;padding:9px 12px;cursor:pointer;
+}
+.empty{color:var(--muted);padding:25px;text-align:center}
+footer{padding:30px;text-align:center;color:#777087;font-size:12px}
+@media(max-width:650px){
+  header{padding:0 14px}.search{width:42%}
+  .profile{display:none}aside{width:65px;padding:15px 5px}
+  .nav{font-size:0;text-align:center}
+  .nav:first-letter{font-size:19px}
+  main{padding:20px 14px}.hero{padding:25px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NDIL<span> STORE</span></div>
+  <input id="search" class="search" placeholder="🔎 Bir şeyler keşfet..." oninput="render()">
+  <div class="profile">✦ Keşfetmeye hazır mısın?</div>
+</header>
+
+<div class="layout">
+<aside>
+  <button class="nav active" onclick="setCategory('Tümü',this)">⌂　Ana sayfa</button>
+  <button class="nav" onclick="setCategory('Uygulama',this)">▣　Uygulamalar</button>
+  <button class="nav" onclick="setCategory('Oyun',this)">🎮　Oyunlar</button>
+  <button class="nav" onclick="setCategory('Araç',this)">🛠　Araçlar</button>
+  <button class="nav" onclick="setCategory('Favori',this)">♡　Favoriler</button>
+</aside>
+
+<main>
+<section class="hero">
+  <div class="tag">NDIL STORE · 2.0</div>
+  <h1>Merhaba! 👋</h1>
+  <p>Bugün ne keşfediyoruz? Yeni uygulamalar, güzel oyunlar ve kullanışlı araçlar seni bekliyor.</p>
+</section>
+
+<h2 id="sectionTitle">✨ Senin için seçtiklerimiz</h2>
+<div class="grid" id="apps"></div>
+<footer>NDIL Store 2.0 · Made for curious minds 💜</footer>
+</main>
+</div>
+
+<script>
+const items = [
+ {name:"Firefox",icon:"🦊",cat:"Uygulama",desc:"Hızlı ve özgür internet tarayıcısı.",url:"https://www.mozilla.org/firefox/new/"},
+ {name:"VLC",icon:"🎬",cat:"Uygulama",desc:"Neredeyse her medya dosyasını açabilen oynatıcı.",url:"https://www.videolan.org/vlc/"},
+ {name:"GIMP",icon:"🎨",cat:"Uygulama",desc:"Güçlü ve ücretsiz görsel düzenleme aracı.",url:"https://www.gimp.org/downloads/"},
+ {name:"Audacity",icon:"🎧",cat:"Uygulama",desc:"Ses kaydet ve düzenle.",url:"https://www.audacityteam.org/download/"},
+ {name:"LibreOffice",icon:"📄",cat:"Uygulama",desc:"Belge, tablo ve sunum hazırlama paketi.",url:"https://www.libreoffice.org/download/download-libreoffice/"},
+ {name:"Geany",icon:"💻",cat:"Araç",desc:"Hafif ve kullanışlı kod editörü.",url:"https://www.geany.org/download/releases/"},
+ {name:"OBS Studio",icon:"📹",cat:"Uygulama",desc:"Ekran kaydı ve yayın hazırlama.",url:"https://obsproject.com/download"},
+ {name:"Krita",icon:"🖌️",cat:"Uygulama",desc:"Dijital çizim ve boyama programı.",url:"https://krita.org/en/download/"},
+ {name:"Inkscape",icon:"✒️",cat:"Uygulama",desc:"Vektör çizim ve logo tasarımı.",url:"https://inkscape.org/release/"},
+ {name:"Lichess",icon:"♟️",cat:"Oyun",desc:"Ücretsiz çevrimiçi satranç.",url:"https://lichess.org/"},
+ {name:"2048",icon:"🔢",cat:"Oyun",desc:"Sayıları birleştir ve 2048'e ulaş.",url:"https://play2048.co/"},
+ {name:"TETR.IO",icon:"🧩",cat:"Oyun",desc:"Modern blok bulmaca oyunu.",url:"https://tetr.io/"},
+ {name:"HexGL",icon:"🚀",cat:"Oyun",desc:"Tarayıcıda fütüristik yarış.",url:"https://hexgl.bkcore.com/"},
+ {name:"Little Alchemy 2",icon:"⚗️",cat:"Oyun",desc:"Elementleri birleştir, yeni şeyler keşfet.",url:"https://littlealchemy2.com/"},
+ {name:"Photopea",icon:"🖼️",cat:"Araç",desc:"Tarayıcı üzerinden görsel düzenleme.",url:"https://www.photopea.com/"},
+ {name:"Speedtest",icon:"🌐",cat:"Araç",desc:"İnternet bağlantını test et.",url:"https://www.speedtest.net/"},
+ {name:"Scratch",icon:"🐱",cat:"Araç",desc:"Bloklarla kodlama öğren.",url:"https://scratch.mit.edu/"},
+ {name:"Desmos",icon:"📐",cat:"Araç",desc:"İnteraktif grafik hesap makinesi.",url:"https://www.desmos.com/calculator"}
+];
+
+let category="Tümü";
+let favorites=JSON.parse(localStorage.getItem("ndilFavs")||"[]");
+
+function setCategory(c,button){
+ category=c;
+ document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
+ button.classList.add("active");
+ document.getElementById("sectionTitle").textContent=
+ c==="Tümü"?"✨ Senin için seçtiklerimiz":
+ c==="Favori"?"♡ Favorilerin":c+" koleksiyonu";
+ render();
+}
+function render(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const filtered=items.filter(x=>{
+  const matchesCategory=category==="Tümü"||
+   category===x.cat||(category==="Favori"&&favorites.includes(x.name));
+  return matchesCategory&&(x.name+" "+x.desc+" "+x.cat).toLowerCase().includes(query);
+ });
+ const area=document.getElementById("apps");
+ area.innerHTML="";
+ if(!filtered.length){
+  area.innerHTML='<div class="empty">Burada henüz bir şey yok. Başka bir şey aramayı deneyelim! 💜</div>';
+  return;
+ }
+ filtered.forEach(x=>{
+  const card=document.createElement("article");
+  card.className="card";
+  const icon=document.createElement("div");
+  icon.className="appicon";icon.textContent=x.icon;
+  const label=document.createElement("div");
+  label.className="category";label.textContent=x.cat;
+  const title=document.createElement("h3");title.textContent=x.name;
+  const desc=document.createElement("p");desc.textContent=x.desc;
+  const actions=document.createElement("div");actions.className="actions";
+  const link=document.createElement("a");
+  link.className="btn";link.href=x.url;link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent=x.cat==="Oyun"?"OYNA":"İNDİR";
+  const fav=document.createElement("button");
+  fav.className="fav";
+  fav.textContent=favorites.includes(x.name)?"♥":"♡";
+  fav.title="Favorilere ekle";
+  fav.onclick=()=>{
+   favorites=favorites.includes(x.name)?
+    favorites.filter(n=>n!==x.name):[...favorites,x.name];
+   localStorage.setItem("ndilFavs",JSON.stringify(favorites));
+   render();
+  };
+  actions.append(link,fav);
+  card.append(icon,label,title,desc,actions);
+  area.append(card);
+ });
+}
+render();
+</script>
+</body>
+</html>
